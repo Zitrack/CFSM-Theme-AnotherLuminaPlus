@@ -339,6 +339,7 @@ export function useNodeCardModel(
     meta,
     metrics,
     metaModel,
+    now,
     pingModel,
     ping,
     pingBuckets,
