@@ -4,6 +4,8 @@ export interface TrafficDisplay {
   fraction: number;
   color: string;
   remainingLabel: string;
+  /** 距下次流量重置的天数文案（空串=不显示）。 */
+  resetDaysLabel: string;
   usedValue: string;
   usedUnit: string;
   usedLabel: string;
@@ -61,6 +63,31 @@ export function resolveTrafficUsage(
   const remaining = unlimited ? 0 : Math.max(0, limit - used);
   const fraction = unlimited ? 0 : Math.max(0, Math.min(1, used / limit));
   return { used, limit, unlimited, remaining, fraction };
+}
+
+/**
+ * 距下次流量重置的天数：resetDay 为每月重置日（1~31），按 UTC+08 日期计算，
+ * 与探针 Agent 的计费周期口径一致；31 日在短月钳制到当月最后一日。
+ * resetDay 为 0（不重置）/缺失/非法时返回空串（不显示）。
+ */
+export function getResetDaysLeft(resetDay: unknown, nowTs = Date.now()): number | null {
+  const rd = Number(resetDay);
+  if (!Number.isInteger(rd) || rd < 1 || rd > 31) return null;
+  const ts = Number(nowTs);
+  if (!Number.isFinite(ts) || ts <= 0) return null;
+  const now = new Date(ts + 8 * 3600 * 1000);
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+  const day = now.getUTCDate();
+  const clampDay = (yy: number, mm: number) =>
+    Math.min(rd, new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate());
+  let target = Date.UTC(y, m, clampDay(y, m));
+  if (target <= Date.UTC(y, m, day)) {
+    target = Date.UTC(y, m + 1, clampDay(y, m + 1));
+  }
+  const todayStart = Date.UTC(y, m, day);
+  const days = Math.round((target - todayStart) / (1000 * 3600 * 24));
+  return days > 0 ? days : null;
 }
 
 export function trafficTypeLabel(type: string | null | undefined): string {

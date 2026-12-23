@@ -349,6 +349,7 @@ export const EN: Record<string, string> = {
   "入站": "Inbound",
   "流量阈值 · {type}": "Traffic quota · {type}",
   "剩余流量": "Remaining",
+  " · {n} 天后重置": " · resets in {n}d",
   "本周期{label}（按重置日清零）": "{label} this cycle (resets on the reset day)",
   "本期入站": "Inbound this cycle",
   "本期出站": "Outbound this cycle",

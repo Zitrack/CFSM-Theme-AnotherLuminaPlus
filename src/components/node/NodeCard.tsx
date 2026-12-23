@@ -169,6 +169,7 @@ export const NodeCard = memo(function NodeCard({
           <NodeTrafficQuota
             litCount={trafficQuotaLitCount(traffic.fraction)}
             remainingLabel={traffic.remainingLabel}
+            resetDaysLabel={traffic.resetDaysLabel}
             usedValue={traffic.usedValue}
             usedUnit={traffic.usedUnit}
             limitLabel={traffic.limitLabel}
@@ -441,6 +442,7 @@ function trafficQuotaLitCount(fraction: number) {
 const NodeTrafficQuota = memo(function NodeTrafficQuota({
   litCount,
   remainingLabel,
+  resetDaysLabel,
   usedValue,
   usedUnit,
   limitLabel,
@@ -450,6 +452,7 @@ const NodeTrafficQuota = memo(function NodeTrafficQuota({
 }: {
   litCount: number;
   remainingLabel: string;
+  resetDaysLabel: string;
   usedValue: string;
   usedUnit: string;
   limitLabel: string;
@@ -476,6 +479,7 @@ const NodeTrafficQuota = memo(function NodeTrafficQuota({
           />
           <span>{t("剩余流量")}</span>
           <strong className="traffic-quota-remain">{remainingLabel}</strong>
+          {resetDaysLabel ? <span className="traffic-quota-reset-days">{resetDaysLabel}</span> : null}
         </span>
         <span className="traffic-quota-usage">
           <strong

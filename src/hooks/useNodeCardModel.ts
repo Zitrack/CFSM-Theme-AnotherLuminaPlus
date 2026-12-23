@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useLang } from "@/i18n";
+import { t, useLang } from "@/i18n";
 import { useHourlyClock, useMinuteClock } from "@/hooks/useClock";
 import { useNodeCardSnapshots, useShowThreeNetDetails } from "@/hooks/useNode";
 import {
@@ -33,7 +33,7 @@ import {
   resolveLossValueColor,
   trafficUsageColor,
 } from "@/utils/metricTone";
-import { resolveTrafficUsage, trafficTypeLabel, type TrafficDisplay } from "@/utils/traffic";
+import { getResetDaysLeft, resolveTrafficUsage, trafficTypeLabel, type TrafficDisplay } from "@/utils/traffic";
 import { resolveOsInfo } from "@/components/ui/OsLogo";
 import {
   hasHomepagePingTaskBinding,
@@ -304,10 +304,12 @@ export function useNodeCardModel(
     const trafficColor = trafficUsage.unlimited
       ? "var(--accent-500)"
       : trafficUsageColor(trafficUsage.fraction);
+    const resetDaysLeft = getResetDaysLeft(meta.traffic_reset_day, now);
     const traffic: TrafficDisplay = {
       fraction: trafficUsage.fraction,
       color: trafficColor,
       remainingLabel: trafficUsage.unlimited ? "∞" : formatBytes(trafficUsage.remaining),
+      resetDaysLabel: resetDaysLeft != null ? t(" · {n} 天后重置", { n: resetDaysLeft }) : "",
       usedValue: trafficUsedParts.value,
       usedUnit: trafficUsedParts.unit,
       usedLabel: trafficUsedLabel,
